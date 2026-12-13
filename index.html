@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<title>灵堂 · 鄭宏娣</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;background:#07080a;overflow:hidden;
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  #app{position:fixed;inset:0}
+  canvas{display:block}
+  .gold{color:#d8b46a}
+  #title{position:fixed;top:14px;left:0;right:0;text-align:center;pointer-events:none;z-index:5}
+  #title .t1{font-size:19px;letter-spacing:.55em;text-indent:.55em;color:#e6c87e;text-shadow:0 1px 8px #000}
+  #title .t2{margin-top:3px;font-size:11px;letter-spacing:.35em;text-indent:.35em;color:#9a8a68}
+  #modes{position:fixed;top:12px;right:12px;z-index:6;display:flex;gap:8px}
+  .mbtn{padding:7px 14px;border:1px solid rgba(216,180,106,.55);border-radius:999px;
+    background:rgba(10,10,12,.55);color:#cbb27a;font-size:13px;letter-spacing:.15em;cursor:pointer;backdrop-filter:blur(4px)}
+  .mbtn.on{background:#d8b46a;color:#191204;border-color:#d8b46a;font-weight:600}
+  #offer{position:fixed;left:0;right:0;bottom:16px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:9px}
+  #bless{height:20px;font-size:14px;letter-spacing:.3em;text-indent:.3em;color:#e6c87e;
+    text-shadow:0 1px 10px #000;opacity:0;transition:opacity .8s}
+  #obtns{display:flex;gap:10px}
+  .obtn{width:52px;height:52px;border-radius:50%;border:1px solid rgba(216,180,106,.6);
+    background:rgba(12,12,14,.6);color:#e6c87e;font-size:13px;letter-spacing:.1em;cursor:pointer;backdrop-filter:blur(4px)}
+  .obtn:active,.obtn.lit{background:#e6c87e;color:#191204}
+  #chants{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .cbtn{padding:5px 12px;border:1px solid rgba(216,180,106,.35);border-radius:999px;
+    background:rgba(10,10,12,.45);color:#b7a06c;font-size:12px;letter-spacing:.12em;cursor:pointer}
+  .cbtn.on{border-color:#d8b46a;color:#e6c87e;background:rgba(60,45,15,.55)}
+  #musicToggle{display:inline-flex;align-items:center;gap:5px}
+  #musicToggle svg{width:15px;height:15px;flex:none}
+  #musicToggle .ic-off{display:none}
+  #musicToggle.off{opacity:.55}
+  #musicToggle.off .ic-off{display:block}
+  #musicToggle.off .ic-on{display:none}
+  #hint{position:fixed;left:0;right:0;bottom:118px;text-align:center;z-index:5;pointer-events:none;
+    font-size:12px;color:#8d8168;letter-spacing:.12em;text-shadow:0 1px 6px #000;opacity:0;transition:opacity 1s}
+  #joy{position:fixed;left:22px;bottom:96px;width:104px;height:104px;border-radius:50%;z-index:7;
+    border:1px solid rgba(216,180,106,.4);background:rgba(14,14,16,.35);display:none;touch-action:none}
+  #stick{position:absolute;left:50%;top:50%;width:46px;height:46px;border-radius:50%;
+    background:rgba(216,180,106,.5);transform:translate(-50%,-50%)}
+  #resetWalk{position:fixed;right:14px;bottom:96px;z-index:7;display:none}
+  #load{position:fixed;inset:0;background:#07080a;z-index:20;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:14px;color:#cbb27a}
+  #load .big{font-size:20px;letter-spacing:.6em;text-indent:.6em}
+  #load .pct{font-size:13px;color:#8d8168;letter-spacing:.2em}
+  #err{position:fixed;left:0;right:0;top:44%;text-align:center;z-index:21;color:#c66;font-size:14px;display:none;padding:0 30px}
+  #bpanel{position:fixed;left:0;right:0;bottom:16px;z-index:8;display:none;flex-direction:column;align-items:center;gap:9px}
+  #bpanel .bt{font-size:13px;letter-spacing:.4em;text-indent:.4em;color:#e6c87e;text-shadow:0 1px 8px #000}
+  #bpanel .bc{font-size:11px;letter-spacing:.18em;color:#9a8a68;text-shadow:0 1px 6px #000}
+  #bbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:0 10px}
+  .bbtn{padding:10px 15px;border-radius:999px;border:1px solid rgba(216,180,106,.6);
+    background:rgba(12,12,14,.62);color:#e6c87e;font-size:13.5px;letter-spacing:.12em;cursor:pointer;backdrop-filter:blur(4px)}
+  .bbtn:active,.bbtn.lit{background:#e6c87e;color:#191204}
+  #bbtns .bbtn{width:52px;height:52px;border-radius:50%;padding:0;font-size:12.5px;letter-spacing:.05em}
+  #wishbox{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:15;display:none;
+    background:rgba(10,10,13,.92);border:1px solid rgba(216,180,106,.55);border-radius:14px;padding:18px;width:min(320px,84vw)}
+  #wishbox .wt{font-size:14px;letter-spacing:.3em;color:#e6c87e;text-align:center;margin-bottom:12px}
+  #wishtext{width:100%;box-sizing:border-box;background:#17171c;border:1px solid #3a3a42;border-radius:8px;
+    color:#f0e2bc;font-size:15px;padding:10px;outline:none}
+  #wishbox .wr{display:flex;gap:10px;justify-content:center;margin-top:14px}
+  #epanel{position:fixed;left:0;right:0;bottom:16px;z-index:9;display:none;flex-direction:column;align-items:center;gap:9px}
+  #epanel .et{font-size:13px;letter-spacing:.25em;text-indent:.25em;color:#e6c87e;text-shadow:0 1px 8px #000}
+  #epanel .ec{font-size:11px;letter-spacing:.15em;color:#9a8a68;text-shadow:0 1px 6px #000}
+  #ebtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:0 10px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div id="load"><div class="big gold">灵 堂</div><div class="pct" id="loadpct">开启中… 0%</div></div>
+<div id="err"></div>
+
+<div id="title"><div class="t1">灵 堂</div><div class="t2">鄭 宏 娣</div></div>
+
+<div id="modes">
+  <button class="mbtn on" id="mOrbit">环视</button>
+  <button class="mbtn" id="mWalk">走动</button>
+  <button class="mbtn" id="mEdit">编辑</button>
+</div>
+
+<div id="hint"></div>
+
+<div id="offer">
+  <div id="bless"></div>
+  <div id="obtns">
+    <button class="obtn" data-b="烛火长明，照亮归途">点烛</button>
+    <button class="obtn" data-b="鲜花寄情，思念长存">献花</button>
+    <button class="obtn" data-b="一炷心香，直达云霄">上香</button>
+    <button class="obtn" data-b="合十祈愿，愿她安息">合十</button>
+  </div>
+  <div id="chants">
+    <button class="cbtn" data-a="dizang">地藏经</button>
+    <button class="cbtn" data-a="amitabha">阿弥陀经</button>
+    <button class="cbtn" data-a="wangsheng">往生咒</button>
+    <button class="cbtn" data-a="dabei">大悲咒</button>
+    <button class="cbtn" id="musicToggle" aria-pressed="true" title="音乐开关"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><g class="ic-on" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M16 9.2c1.1 1.6 1.1 4 0 5.6"/><path d="M18.4 6.6c2.7 3.1 2.7 7.7 0 10.8"/></g><g class="ic-off" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M16 9.5l5 5"/><path d="M21 9.5l-5 5"/></g></svg><span id="musicLabel">音乐开</span></button>
+  </div>
+</div>
+
+<div id="bpanel">
+  <div class="bt">庭 院 香 炉</div>
+  <div id="bbtns">
+    <button class="bbtn" id="bIncense">烧香</button>
+    <button class="bbtn" id="bPaper">烧纸钱</button>
+    <button class="bbtn" id="bIngot">烧元宝</button>
+    <button class="bbtn" id="bWish">许愿</button>
+  </div>
+  <div class="bc" id="bcount"></div>
+</div>
+
+<div id="wishbox">
+  <div class="wt">许 下 心 愿</div>
+  <input id="wishtext" maxlength="30" placeholder="写下心愿…">
+  <div class="wr">
+    <button class="bbtn" id="wishOk">许愿</button>
+    <button class="bbtn" id="wishCancel">取消</button>
+  </div>
+</div>
+
+<div id="epanel">
+  <div class="et" id="esel">点选场景中的物件</div>
+  <div id="ebtns">
+    <button class="bbtn" id="eDel">删除</button>
+    <button class="bbtn" id="eUp">上升</button>
+    <button class="bbtn" id="eDown">下降</button>
+    <button class="bbtn" id="eUndo">撤销</button>
+    <button class="bbtn" id="eReset">全部复原</button>
+    <button class="bbtn" id="eExport">导出清单</button>
+  </div>
+  <div class="ec">按住物件拖动可平移 · 上升/下降每次 2 厘米 · 空白处拖动转视角</div>
+</div>
+
+<div id="joy"><div id="stick"></div></div>
+<button class="mbtn" id="resetWalk">回到入口</button>
+
+<audio id="chant" loop preload="none"></audio>
+<audio id="bgm" preload="none"></audio>
+
+<script type="importmap">
+{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const ALTAR = new THREE.Vector3(0, 2.2, -7.0);   // 供桌（three 坐标：Blender y 取负）
+const app = document.getElementById('app');
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9db4c6);
+scene.fog = new THREE.Fog(0xc3ccd2, 12, 38);
+
+const camera = new THREE.PerspectiveCamera(58, innerWidth/innerHeight, 0.1, 300);
+camera.position.set(2.78, 1.6, -4.68);
+
+// 灯光（对应 Blender 内景配方）
+scene.add(new THREE.HemisphereLight(0xbfd4e6, 0x8a7f70, 0.95));
+const sun = new THREE.DirectionalLight(0xffe3b3, 2.2);
+sun.position.set(10, 9, 14); scene.add(sun);
+const hallLight = new THREE.PointLight(0xffc98a, 26, 20, 2);
+hallLight.position.set(0, 4.0, -5.6); scene.add(hallLight);
+const faceLight = new THREE.SpotLight(0xffe2b0, 22, 16, 0.6, 0.7, 1.6);
+faceLight.position.set(0, 3.2, -4.4);
+faceLight.target.position.copy(ALTAR); scene.add(faceLight, faceLight.target);
+for (const sx of [-0.56, 0.56]) {
+  const c = new THREE.PointLight(0xff9a3c, 0.7, 2.6, 2);
+  c.position.set(sx, 2.2, -6.95); scene.add(c);
+}
+
+// 内室吊灯照明（对应 GLB 内 fix002_lamp_left / fix002_lamp_right）
+for (const lx of [0.90, 3.90]) {
+  const lampLight = new THREE.PointLight(0xffb45c, 36, 13, 2);
+  lampLight.position.set(lx, 3.28, -5.00);
+  scene.add(lampLight);
+}
+
+const mgr = new THREE.LoadingManager();
+mgr.onProgress = (u, done, total) => {
+  document.getElementById('loadpct').textContent = '开启中… ' + Math.round(done/total*100) + '%';
+};
+let burnerObj = null;
+let glbRoot = null;
+const _loader = new GLTFLoader(mgr); _loader.setMeshoptDecoder(MeshoptDecoder); _loader.load('scene.glb?v=fix011',
+  g => { scene.add(g.scene); glbRoot = g.scene; burnerObj = g.scene.getObjectByName('courtyard_burner');
+    glbRoot.children.forEach(o => o.userData.p0 = o.position.toArray());
+    applyEdits();
+    document.getElementById('load').style.display = 'none'; },
+  undefined,
+  e => { const el = document.getElementById('err');
+    el.style.display = 'block'; el.textContent = '场景加载失败，请刷新重试'; });
+
+// 环视
+const orbit = new OrbitControls(camera, renderer.domElement);
+orbit.target.set(2.78, 1.95, -7.08);   // 起始视角：遗像中心 (2.78, 2.28, -7.08) 与供桌之间
+orbit.enableDamping = true; orbit.dampingFactor = 0.06;
+orbit.minDistance = 1.1; orbit.maxDistance = 17;
+orbit.maxPolarAngle = 1.53; orbit.enablePan = false;
+
+// 走动
+let mode = 'orbit';
+const walk = { pos: new THREE.Vector3(0, 0, 11.8), yaw: 0, pitch: -0.02, eye: 1.6 };
+function floorAt(x, z) {
+  if (z < 7.0) return 1.41;                                  // 殿内/殿台
+  if (z < 9.5) return Math.abs(x) <= 2.4 ? 1.41 * (9.5 - z) / 2.5 : 0;  // 正面台阶
+  return 0;                                                  // 庭院
+}
+const keys = {};
+addEventListener('keydown', e => keys[e.code] = true);
+addEventListener('keyup',   e => keys[e.code] = false);
+let joyVec = {x:0, y:0};
+function stepWalk(dt) {
+  let f = 0, r = 0;
+  if (keys.KeyW || keys.ArrowUp) f += 1;
+  if (keys.KeyS || keys.ArrowDown) f -= 1;
+  if (keys.KeyD || keys.ArrowRight) r += 1;
+  if (keys.KeyA || keys.ArrowLeft) r -= 1;
+  f += -joyVec.y; r += joyVec.x;
+  const len = Math.hypot(f, r); if (len < 0.01) return;
+  f /= Math.max(1, len); r /= Math.max(1, len);
+  const sp = (keys.ShiftLeft || keys.ShiftRight) ? 3.4 : 1.6;
+  const sin = Math.sin(walk.yaw), cos = Math.cos(walk.yaw);
+  const px = walk.pos.x, pz = walk.pos.z;
+  let nx = px + (-sin * f + cos * r) * sp * dt;
+  let nz = pz + (-cos * f - sin * r) * sp * dt;
+  // 碰撞：殿内限宽、供桌前止步、台阶只走中间、绿篱留门
+  if (nz < 7.0) { nx = THREE.MathUtils.clamp(nx, -8.5, 8.5); nz = Math.max(nz, -6.5); }
+  if (pz >= 9.5 && nz < 9.5 && Math.abs(nx) > 2.4) nz = 9.5;         // 殿台侧墙
+  // 隔断墙（z=-2.73）：两处门洞——新开门 x -1.0..0.6（进母亲灵堂）、原门 x 1.05..3.95（佛龛间）
+  const inDoor = (nx >= -1.0 && nx <= 0.6) || (nx >= 1.05 && nx <= 3.95);
+  if (pz > -2.55 && nz <= -2.55 && !inDoor) nz = -2.55;
+  if (pz < -2.91 && nz >= -2.91 && !inDoor) nz = -2.91;
+  // 内间侧墙：三间以 x=0.73 / x=4.23 隔开，进了哪间就留在哪间
+  if (nz < -2.78) {
+    if (px < 0.73) nx = Math.min(nx, 0.66);
+    else if (px > 4.23) nx = Math.max(nx, 4.30);
+    else nx = THREE.MathUtils.clamp(nx, 0.80, 4.16);
+  }
+  // 殿前大香炉（2.78, 3.22）绕行
+  const bdx = nx - 2.78, bdz = nz - 3.22, bd = Math.hypot(bdx, bdz);
+  if (bd < 0.95 && bd > 0.001) { nx = 2.78 + bdx / bd * 0.95; nz = 3.22 + bdz / bd * 0.95; }
+  // 庭院香炉（2.63, 10.6）绕行（x3 炉体）
+  const cdx = nx - 2.63, cdz = nz - 10.6, cd = Math.hypot(cdx, cdz);
+  if (cd < 2.0 && cd > 0.001) { nx = 2.63 + cdx / cd * 2.0; nz = 10.6 + cdz / cd * 2.0; }
+  // 庭院全域 + 走到大门（冠木门 z=20，门洞 x 0.93..4.33；月季墙 z=20 两侧不可穿）
+  nx = THREE.MathUtils.clamp(nx, -13.2, 14.2);
+  const inGate = nx >= 1.1 && nx <= 4.16;
+  nz = Math.min(nz, inGate ? 20.5 : 19.55);
+  if (nz > 19.55) nx = THREE.MathUtils.clamp(nx, 1.1, 4.16);
+  walk.pos.x = nx; walk.pos.z = nz;
+}
+// 视角拖动（走动模式）
+let dragging = false, lx = 0, ly = 0;
+renderer.domElement.addEventListener('pointerdown', e => {
+  if (mode !== 'walk') return;
+  dragging = true; lx = e.clientX; ly = e.clientY;
+});
+addEventListener('pointermove', e => {
+  if (!dragging || mode !== 'walk') return;
+  walk.yaw   -= (e.clientX - lx) * 0.0032;
+  walk.pitch -= (e.clientY - ly) * 0.0032;
+  walk.pitch = THREE.MathUtils.clamp(walk.pitch, -1.15, 1.15);
+  lx = e.clientX; ly = e.clientY;
+});
+addEventListener('pointerup', () => dragging = false);
+// 手机摇杆
+const joy = document.getElementById('joy'), stick = document.getElementById('stick');
+let joyId = null;
+joy.addEventListener('pointerdown', e => { joyId = e.pointerId; joy.setPointerCapture(joyId); moveJoy(e); });
+joy.addEventListener('pointermove', e => { if (e.pointerId === joyId) moveJoy(e); });
+const joyEnd = () => { joyId = null; joyVec = {x:0, y:0}; stick.style.transform = 'translate(-50%,-50%)'; };
+joy.addEventListener('pointerup', joyEnd); joy.addEventListener('pointercancel', joyEnd);
+function moveJoy(e) {
+  const r = joy.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
+  let dx = (e.clientX - cx) / (r.width/2), dy = (e.clientY - cy) / (r.height/2);
+  const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
+  joyVec = {x: dx, y: dy};
+  stick.style.transform = `translate(calc(-50% + ${dx*28}px), calc(-50% + ${dy*28}px))`;
+}
+// 模式切换
+const hint = document.getElementById('hint');
+let hintTimer = null;
+function showHint(t) {
+  hint.textContent = t; hint.style.opacity = 1;
+  clearTimeout(hintTimer); hintTimer = setTimeout(() => hint.style.opacity = 0, 4200);
+}
+function setMode(m) {
+  mode = m;
+  document.getElementById('mOrbit').classList.toggle('on', m === 'orbit');
+  document.getElementById('mWalk').classList.toggle('on', m === 'walk');
+  document.getElementById('mEdit').classList.toggle('on', m === 'edit');
+  orbit.enabled = (m === 'orbit' || m === 'edit');
+  orbit.enablePan = (m === 'edit');
+  orbit.maxDistance = (m === 'edit') ? 45 : 17;
+  document.getElementById('epanel').style.display = (m === 'edit') ? 'flex' : 'none';
+  if (m !== 'edit') select(null);
+  if (m === 'edit') showHint('编辑模式：点物件选中，拖动平移，可删除、升降');
+  const touch = matchMedia('(pointer:coarse)').matches;
+  joy.style.display = (m === 'walk' && touch) ? 'block' : 'none';
+  document.getElementById('resetWalk').style.display = (m === 'walk') ? 'block' : 'none';
+  if (m === 'orbit' && camera.position.z > -2.0) camera.position.set(2.78, 1.6, -4.68);
+  if (m === 'walk') {
+    walk.pos.set(0, 0, 11.8); walk.yaw = 0; walk.pitch = -0.02;
+    showHint(touch ? '左下摇杆走动 · 拖动屏幕环视' : 'W A S D 走动 · 鼠标拖动环视 · Shift 加速');
+  }
+}
+document.getElementById('mOrbit').onclick = () => setMode('orbit');
+document.getElementById('mWalk').onclick = () => setMode('walk');
+document.getElementById('mEdit').onclick = () => setMode('edit');
+document.getElementById('resetWalk').onclick = () => { walk.pos.set(0, 0, 11.8); walk.yaw = 0; walk.pitch = -0.02; };
+
+// 祭奠与诵经
+const audio = document.getElementById('chant');
+let chantName = null;
+// 音乐总开关（FIX-006）：同时管选经 #chant 与背景轮播 #bgm；关=两路立即暂停，开=从暂停处续播
+let musicOn = true;
+try { musicOn = localStorage.getItem('shrine-music-v1') !== 'off'; } catch(e) {}
+const musicBtn = document.getElementById('musicToggle');
+const musicLabel = document.getElementById('musicLabel');
+function persistMusic(){ try { localStorage.setItem('shrine-music-v1', musicOn ? 'on' : 'off'); } catch(e) {} }
+function updateMusicBtn(){
+  musicBtn.classList.toggle('off', !musicOn);
+  musicBtn.classList.toggle('on', musicOn);
+  musicBtn.setAttribute('aria-pressed', String(musicOn));
+  musicLabel.textContent = musicOn ? '音乐开' : '音乐关';
+}
+function setMusic(on){
+  musicOn = on; persistMusic(); updateMusicBtn();
+  if (!on){ audio.pause(); bgm.pause(); return; }
+  if (chantName){ if (audio.paused) audio.play().catch(() => {}); }
+  else if (bgmOn){
+    if (bgmStarted && bgm.src) bgm.play().catch(() => { bgmStarted = false; });
+    else bgmStart();
+  }
+}
+musicBtn.onclick = () => setMusic(!musicOn);
+updateMusicBtn();
+function playChant(name) {
+  if (!musicOn){ musicOn = true; persistMusic(); updateMusicBtn(); }   // 点选经文即明确要听，顺带打开音乐开关
+  bgmStop();
+  chantName = name;
+  document.querySelectorAll('.cbtn[data-a]').forEach(b => b.classList.toggle('on', b.dataset.a === name));
+  audio.src = 'audio/' + name + '.mp3';
+  audio.play().catch(() => showHint('经文音频将于部署时接入'));
+}
+document.querySelectorAll('.cbtn[data-a]').forEach(b => b.onclick = () => playChant(b.dataset.a));
+const bless = document.getElementById('bless');
+document.querySelectorAll('.obtn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.obtn').forEach(x => x.classList.remove('lit'));
+  b.classList.add('lit');
+  bless.textContent = b.dataset.b; bless.style.opacity = 1;
+  setTimeout(() => bless.style.opacity = 0, 3600);
+  if (!musicOn) return;   // 音乐关着时，祭奠动作不再自动起经
+  if (!chantName) playChant('amitabha');
+  else if (audio.paused) audio.play().catch(() => {});
+});
+
+// 背景音乐：四部经自动轮播，音量很轻；点按钮放经后关闭，不再恢复
+const bgm = document.getElementById('bgm');
+const bgmList = ['amitabha', 'dabei', 'wangsheng', 'dizang'];
+let bgmIdx = 0, bgmOn = true, bgmStarted = false;
+bgm.volume = 0.15;
+function bgmNext() {
+  bgm.src = 'audio/' + bgmList[bgmIdx % bgmList.length] + '.mp3';
+  bgmIdx++;
+  if (bgmOn && musicOn) bgm.play().catch(() => { bgmStarted = false; });
+}
+bgm.addEventListener('ended', bgmNext);
+function bgmStart() {
+  if (!musicOn || !bgmOn || bgmStarted) return;   // 音乐关（或已点选经文）时不自动起背景轮播
+  bgmStarted = true;
+  bgmNext();
+}
+function bgmStop() {
+  bgmOn = false;
+  bgm.pause();
+}
+window.addEventListener('pointerdown', e => {
+  if (!e.target.closest('.obtn, #bbtns, #musicToggle')) bgmStart();   // 点开关本身不先起音乐（免得关的时候先响一下）
+}, { passive: true });
+bgmStart();
+
+// ===== 庭院香炉互动（烧香 / 烧纸钱 / 烧元宝 / 许愿）=====
+let T = 0;
+const bpanel = document.getElementById('bpanel');
+const bcount = document.getElementById('bcount');
+const counts = { incense:0, paper:0, ingot:0, wish:0 };
+let orbitBurnerOpen = false;
+function updCount(){ bcount.textContent = `香 ${counts.incense} · 纸钱 ${counts.paper} · 元宝 ${counts.ingot} · 心愿 ${counts.wish}`; }
+updCount();
+function showBurnerPanel(v){
+  if (mode === 'edit'){ bpanel.style.display = 'none'; document.getElementById('offer').style.display = 'none'; return; }
+  bpanel.style.display = v ? 'flex' : 'none';
+  document.getElementById('offer').style.display = v ? 'none' : 'flex';
+}
+function glowTex(inner, outer){
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(64,64,2,64,64,64);
+  g.addColorStop(0, inner); g.addColorStop(1, outer);
+  x.fillStyle = g; x.fillRect(0,0,128,128);
+  return new THREE.CanvasTexture(c);
+}
+const flameTex = glowTex('rgba(255,220,150,1)','rgba(255,90,0,0)');
+const smokeTex = glowTex('rgba(205,205,205,0.5)','rgba(205,205,205,0)');
+const TRAY = 0.658;   // x3 香炉炉盆底面（香灰面）高度：FIX-004 以 GLB courtyard_burner 几何射线实测为准（供品落点处 0.656–0.661）；FIX-003 的 0.90 系旧图直方图误判、高出实面 0.24，致香/元宝悬空
+// 火焰
+const flameGroup = new THREE.Group(); flameGroup.visible = false; scene.add(flameGroup);
+const flames = [];
+for (let i=0;i<16;i++){
+  const m = new THREE.SpriteMaterial({map:flameTex, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity:0.85});
+  const s = new THREE.Sprite(m);
+  const a = Math.random()*Math.PI*2, r = Math.random()*0.45;
+  s.position.set(2.63+Math.cos(a)*r, TRAY+0.08+Math.random()*0.25, 10.6+Math.sin(a)*r*0.7);
+  s.userData = {ph: Math.random()*10, base: 0.38+Math.random()*0.50};
+  flameGroup.add(s); flames.push(s);
+}
+const fireLight = new THREE.PointLight(0xff8a3c, 0, 7, 2);
+fireLight.position.set(2.63, TRAY+0.55, 10.6); scene.add(fireLight);
+let burnUntil = -1, smokeOn = false;
+function startBurn(sec){ flameGroup.visible = true; burnUntil = T + sec; smokeOn = true; }
+// 烟
+const SMK = 70;
+const smokeGeo = new THREE.BufferGeometry();
+const sPos = new Float32Array(SMK*3); const sDat = [];
+for (let i=0;i<SMK;i++) sDat.push({t: Math.random(), sp: 0.10+Math.random()*0.08, dr: Math.random()*Math.PI*2});
+smokeGeo.setAttribute('position', new THREE.BufferAttribute(sPos,3));
+const smoke = new THREE.Points(smokeGeo, new THREE.PointsMaterial({map:smokeTex, size:0.95, transparent:true, opacity:0.32, depthWrite:false, color:0xbbbbbb}));
+smoke.visible = false; scene.add(smoke);
+// 香（三炷）
+const incenseGroup = new THREE.Group(); incenseGroup.visible = false; scene.add(incenseGroup);
+{
+  const stickMat = new THREE.MeshStandardMaterial({color:0x9a6a42, roughness:0.8});
+  const emberMat = new THREE.MeshStandardMaterial({color:0x331a08, emissive:0xff4400, emissiveIntensity:2.2});
+  const ashMat = new THREE.MeshStandardMaterial({color:0x4f493f, roughness:1});
+  for (const [ox,oz,tilt] of [[-0.17,0.0,0.06],[0,0.13,-0.04],[0.17,-0.03,-0.07]]){
+    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.016,0.016,0.62,6), stickMat);
+    st.position.set(2.63+ox, TRAY+0.22, 10.6+oz); st.rotation.z = tilt;   // FIX-005 香根插入香灰面下 0.09（中心 = TRAY-0.09+0.31）
+    const em = new THREE.Mesh(new THREE.SphereGeometry(0.028,8,8), emberMat);
+    em.position.set(2.63+ox - Math.sin(tilt)*0.31, TRAY+0.53, 10.6+oz);   // 香头 = TRAY-0.09+0.62
+    // FIX-005 灰堆：香根处隆起小灰丘，低角度也看得出香是插在灰里（盆面暗、无接触阴影时易误读为悬空）
+    const ash = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 10), ashMat);
+    ash.scale.set(1, 0.30, 1);
+    ash.position.set(2.63+ox + Math.sin(tilt)*0.09, TRAY+0.004, 10.6+oz);
+    incenseGroup.add(st, em, ash);
+  }
+}
+// 纸钱
+const papers = [];
+const paperGeo = new THREE.PlaneGeometry(0.20, 0.26);
+function tossPaper(){
+  for (let i=0;i<5;i++){
+    const p = new THREE.Mesh(paperGeo, new THREE.MeshStandardMaterial({color:0xd9c58d, roughness:0.9, side:THREE.DoubleSide}));
+    p.position.set(2.63+(Math.random()-0.5)*0.9, 2.45, 12.35);
+    p.rotation.set(Math.random()*3, Math.random()*3, 0);
+    p.userData = {t: -i*0.16, sx: p.position.x};
+    scene.add(p); papers.push(p);
+  }
+}
+// 锡箔元宝
+const ingots = [];
+function tossIngots(){
+  const prof = [[0.0,0.0],[0.055,0.0],[0.075,0.02],[0.07,0.045],[0.045,0.06],[0.048,0.075],[0.03,0.085],[0.0,0.088]].map(p => new THREE.Vector2(p[0], p[1]));
+  for (let i=0;i<3;i++){
+    const m = new THREE.Mesh(new THREE.LatheGeometry(prof, 20),
+      new THREE.MeshStandardMaterial({color:0xd8b46a, metalness:0.85, roughness:0.3}));
+    m.scale.set(3.25, 2.6, 2.21);
+    m.position.set(2.63 - 0.42 + i*0.42, TRAY+0.005, 10.6 + (i%2)*0.24 - 0.12);   // 元宝底面落在炉盆底面（lathe 轮廓起点 y=0 即底面）
+    m.userData = {t: 0};
+    scene.add(m); ingots.push(m);
+  }
+  while (ingots.length > 9){ const old = ingots.shift(); scene.remove(old); }
+}
+// 许愿（文字升空）
+const wishes = [];
+function floatWish(text){
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 160;
+  const x = c.getContext('2d');
+  x.font = '600 72px "PingFang SC","Microsoft YaHei",sans-serif';
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.shadowColor = 'rgba(0,0,0,0.9)'; x.shadowBlur = 14;
+  x.fillStyle = '#f3d98b'; x.fillText(text, 512, 84);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), transparent:true, depthWrite:false}));
+  s.scale.set(1.7, 0.27, 1);
+  s.position.set(0, 1.45, 10.6); s.userData = {t: 0};
+  scene.add(s); wishes.push(s);
+}
+function chantKick(){ if (!musicOn) return; if (!chantName) playChant('amitabha'); else if (audio.paused) audio.play().catch(() => {}); }
+document.getElementById('bIncense').onclick = e => {
+  counts.incense++; updCount(); chantKick();
+  incenseGroup.visible = true; smokeOn = true;
+  e.currentTarget.classList.add('lit');
+  showHint('一炷心香 · 烟供云端');
+};
+document.getElementById('bPaper').onclick = () => { counts.paper++; updCount(); chantKick(); tossPaper(); startBurn(7); };
+document.getElementById('bIngot').onclick = () => { counts.ingot++; updCount(); chantKick(); tossIngots(); startBurn(7); };
+const wishbox = document.getElementById('wishbox');
+document.getElementById('bWish').onclick = () => { wishbox.style.display = 'block'; document.getElementById('wishtext').focus(); };
+document.getElementById('wishCancel').onclick = () => wishbox.style.display = 'none';
+document.getElementById('wishOk').onclick = () => {
+  const v = document.getElementById('wishtext').value.trim();
+  wishbox.style.display = 'none';
+  if (!v) return;
+  counts.wish++; updCount(); chantKick(); floatWish(v);
+  document.getElementById('wishtext').value = '';
+};
+// 环视模式点香炉开关面板
+const ray = new THREE.Raycaster(); let downAt = null;
+renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (mode !== 'orbit' || !burnerObj || !downAt) return;
+  if (Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
+  ray.setFromCamera(new THREE.Vector2((e.clientX/innerWidth)*2 - 1, -(e.clientY/innerHeight)*2 + 1), camera);
+  if (ray.intersectObject(burnerObj, true).length){ orbitBurnerOpen = !orbitBurnerOpen; if (orbitBurnerOpen) showHint('庭院香炉 · 烧香许愿'); }
+});
+function updateBurner(dt){
+  if (flameGroup.visible){
+    if (T > burnUntil){ flameGroup.visible = false; fireLight.intensity = 0; }
+    else {
+      for (const f of flames){ const s = f.userData.base * (0.85 + 0.3*Math.sin(T*13 + f.userData.ph) + 0.12*Math.random()); f.scale.set(s*0.75, s*1.3, 1); }
+      fireLight.intensity = 4.0 + Math.sin(T*11)*0.9 + Math.random()*0.7;
+    }
+  }
+  smoke.visible = smokeOn && (incenseGroup.visible || T < burnUntil + 3);
+  if (smoke.visible){
+    for (let i=0;i<SMK;i++){
+      const d = sDat[i]; d.t += dt * d.sp * 1.5; if (d.t > 1) d.t -= 1;
+      sPos[i*3]   = 2.63 + Math.sin(d.dr + d.t*5)*0.22*d.t + Math.sin(T*0.7 + d.dr)*0.10*d.t;
+      sPos[i*3+1] = 1.20 + d.t*3.6;   // 烟起于香头高度（TRAY-0.06+0.62=1.218）附近
+      sPos[i*3+2] = 10.6 + Math.cos(d.dr + d.t*4)*0.18*d.t;
+    }
+    smokeGeo.attributes.position.needsUpdate = true;
+  }
+  for (let i=papers.length-1;i>=0;i--){
+    const p = papers[i]; p.userData.t += dt*1.3; const t = p.userData.t;
+    if (t < 0) continue;
+    if (t < 0.55){ const k = t/0.55;
+      p.position.x = p.userData.sx + (2.63 - p.userData.sx)*k;
+      p.position.z = 12.35 + (10.60 - 12.35)*k;
+      p.position.y = 2.45 + (0.90 - 2.45)*k + Math.sin(k*Math.PI)*0.30;   // 落点 0.90 = 炉盆底面 0.658 上方火焰区内（原 1.12 随误判 TRAY 偏高）
+      p.rotation.x += dt*3; p.rotation.y += dt*2;
+    } else if (t < 1){ const k = (t - 0.55)/0.45;
+      p.material.color.setRGB(0.85*(1-k) + 0.1, 0.77*(1-k) + 0.08, 0.55*(1-k) + 0.05);
+      p.scale.setScalar(1 - k*0.9);
+    } else { scene.remove(p); p.material.dispose(); papers.splice(i,1); }
+  }
+  for (let i=ingots.length-1;i>=0;i--){
+    const m = ingots[i]; m.userData.t += dt; const t = m.userData.t;
+    if (t > 5.5 && t < 8){ const k = (t - 5.5)/2.5; m.material.color.setRGB(0.85*(1-k) + 0.15, 0.71*(1-k) + 0.13, 0.42*(1-k) + 0.1); }
+    if (t > 14){ m.material.transparent = true; m.material.opacity = Math.max(0, 1 - (t - 14)/2); }
+    if (t > 16){ scene.remove(m); ingots.splice(i,1); }
+  }
+  for (let i=wishes.length-1;i>=0;i--){
+    const s = wishes[i]; s.userData.t += dt; const t = s.userData.t;
+    s.position.y = 1.45 + t*0.40;
+    s.material.opacity = t < 5.5 ? 1 : Math.max(0, 1 - (t - 5.5)/2);
+    if (t > 7.5){ scene.remove(s); s.material.map.dispose(); s.material.dispose(); wishes.splice(i,1); }
+  }
+  if (mode === 'walk') showBurnerPanel(Math.hypot(walk.pos.x - 2.63, walk.pos.z - 10.6) < 4.6);
+  else showBurnerPanel(orbitBurnerOpen);
+}
+
+// ===== 编辑模式（点选 / 删除 / 平移 / 升降 / 导出清单）=====
+const esel = document.getElementById('esel');
+let edits = { hidden: [], moves: {} };
+try { const s = localStorage.getItem('shrine-edits-v3'); if (s) edits = JSON.parse(s); } catch(e) {}
+let sel = null, selBox = null;
+const ehist = [];
+function saveEdits(){ try { localStorage.setItem('shrine-edits-v3', JSON.stringify(edits)); } catch(e){} }
+function nodeLabel(o){
+  const b = new THREE.Box3().setFromObject(o); const s = new THREE.Vector3(); b.getSize(s);
+  return `${o.name || '物件'}（宽${s.x.toFixed(2)} × 高${s.y.toFixed(2)} × 深${s.z.toFixed(2)} 米）`;
+}
+function select(o){
+  sel = o;
+  if (selBox){ scene.remove(selBox); selBox.geometry.dispose(); selBox = null; }
+  if (o){ selBox = new THREE.BoxHelper(o, 0xffd98a); scene.add(selBox); esel.textContent = '已选中：' + nodeLabel(o); }
+  else esel.textContent = '点选场景中的物件';
+}
+function topNode(o){ while (o && o.parent && o.parent !== glbRoot) o = o.parent; return (o && o.parent === glbRoot) ? o : null; }
+function applyEdits(){
+  if (!glbRoot) return;
+  for (const n of edits.hidden){ const o = glbRoot.getObjectByName(n); if (o) o.visible = false; }
+  for (const n in edits.moves){
+    const o = glbRoot.getObjectByName(n);
+    if (o && o.userData.p0){ const d = edits.moves[n], p = o.userData.p0; o.position.set(p[0]+d[0], p[1]+d[1], p[2]+d[2]); }
+  }
+}
+function recordMove(o){
+  const p = o.userData.p0; if (!p) return;
+  const d = [o.position.x-p[0], o.position.y-p[1], o.position.z-p[2]];
+  if (Math.abs(d[0])<1e-6 && Math.abs(d[1])<1e-6 && Math.abs(d[2])<1e-6) delete edits.moves[o.name];
+  else edits.moves[o.name] = d;
+  saveEdits();
+}
+const eray = new THREE.Raycaster();
+const dragPlane = new THREE.Plane(); const dragOff = new THREE.Vector3(); const hitP = new THREE.Vector3();
+let draggingObj = false;
+const ndcOf = e => new THREE.Vector2((e.clientX/innerWidth)*2 - 1, -(e.clientY/innerHeight)*2 + 1);
+addEventListener('pointerdown', e => {
+  if (mode !== 'edit' || !glbRoot || e.target !== renderer.domElement) return;
+  eray.setFromCamera(ndcOf(e), camera);
+  const hits = eray.intersectObject(glbRoot, true);
+  for (const h of hits){
+    const t = topNode(h.object);
+    if (t && t.visible){
+      select(t);
+      const wp = new THREE.Vector3(); t.getWorldPosition(wp);
+      dragPlane.set(new THREE.Vector3(0,1,0), -wp.y);
+      if (eray.ray.intersectPlane(dragPlane, hitP)) dragOff.copy(wp).sub(hitP);
+      draggingObj = true; orbit.enabled = false;
+      ehist.push({ type:'pos', name: t.name, prev: t.position.toArray() });
+      e.stopPropagation();
+      break;
+    }
+  }
+}, true);
+addEventListener('pointermove', e => {
+  if (!draggingObj || !sel) return;
+  eray.setFromCamera(ndcOf(e), camera);
+  if (eray.ray.intersectPlane(dragPlane, hitP)){
+    sel.position.x = hitP.x + dragOff.x;
+    sel.position.z = hitP.z + dragOff.z;
+  }
+});
+addEventListener('pointerup', () => {
+  if (!draggingObj) return;
+  draggingObj = false; orbit.enabled = (mode === 'edit' || mode === 'orbit');
+  if (sel){
+    const last = ehist[ehist.length-1];
+    if (last && last.type === 'pos' && last.name === sel.name){
+      const p = sel.position.toArray();
+      if (Math.hypot(p[0]-last.prev[0], p[2]-last.prev[2]) < 0.005) ehist.pop();
+    }
+    recordMove(sel);
+  }
+});
+document.getElementById('eDel').onclick = () => {
+  if (!sel) return;
+  ehist.push({ type:'del', name: sel.name });
+  sel.visible = false;
+  if (!edits.hidden.includes(sel.name)) edits.hidden.push(sel.name);
+  saveEdits(); select(null); showHint('已删除（可撤销）');
+};
+function nudgeY(dy){
+  if (!sel) return;
+  ehist.push({ type:'pos', name: sel.name, prev: sel.position.toArray() });
+  sel.position.y += dy; recordMove(sel);
+}
+document.getElementById('eUp').onclick = () => nudgeY(0.02);
+document.getElementById('eDown').onclick = () => nudgeY(-0.02);
+document.getElementById('eUndo').onclick = () => {
+  const h = ehist.pop(); if (!h || !glbRoot) return;
+  const o = glbRoot.getObjectByName(h.name); if (!o) return;
+  if (h.type === 'del'){ o.visible = true; edits.hidden = edits.hidden.filter(n => n !== h.name); }
+  if (h.type === 'pos'){ o.position.fromArray(h.prev); recordMove(o); if (sel === o && selBox) selBox.update(); }
+  saveEdits(); showHint('已撤销一步');
+};
+document.getElementById('eReset').onclick = () => {
+  if (!glbRoot) return;
+  edits = { hidden: [], moves: {} }; ehist.length = 0;
+  glbRoot.children.forEach(o => { o.visible = true; if (o.userData.p0) o.position.fromArray(o.userData.p0); });
+  saveEdits(); select(null); showHint('已全部复原');
+};
+document.getElementById('eExport').onclick = () => {
+  const blob = new Blob([JSON.stringify(edits, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'shrine-edits.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  showHint('清单已下载，把文件发给 Muse 即可定稿');
+};
+
+window.__shrine = { walk, camera, scene, counts, floatWish, tossPaper, tossIngots, startBurn,
+  groups: { incenseGroup, flameGroup } };
+// 主循环
+const clock = new THREE.Clock();
+function tick() {
+  requestAnimationFrame(tick);
+  const dt = Math.min(clock.getDelta(), 0.1);
+  T += dt;
+  updateBurner(dt);
+  if (selBox) selBox.update();
+  if (mode === 'orbit') orbit.update();
+  else {
+    stepWalk(dt);
+    const targetEye = floorAt(walk.pos.x, walk.pos.z) + 1.6;
+    walk.eye += (targetEye - walk.eye) * Math.min(1, dt * 7);
+    camera.position.set(walk.pos.x, walk.eye, walk.pos.z);
+    camera.rotation.order = 'YXZ';
+    camera.rotation.set(walk.pitch, walk.yaw, 0);
+  }
+  renderer.render(scene, camera);
+}
+tick();
+addEventListener('resize', () => {
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
