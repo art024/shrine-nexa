@@ -193,7 +193,7 @@ mgr.onProgress = (u, done, total) => {
 };
 let burnerObj = null;
 let glbRoot = null;
-const _loader = new GLTFLoader(mgr); _loader.setMeshoptDecoder(MeshoptDecoder); _loader.load('scene.glb?v=fix011',
+const _loader = new GLTFLoader(mgr); _loader.setMeshoptDecoder(MeshoptDecoder); _loader.load('scene.glb?v=fix012',
   g => { scene.add(g.scene); glbRoot = g.scene; burnerObj = g.scene.getObjectByName('courtyard_burner');
     glbRoot.children.forEach(o => o.userData.p0 = o.position.toArray());
     applyEdits();
