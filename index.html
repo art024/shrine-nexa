@@ -205,7 +205,7 @@ const _loader = new GLTFLoader(); _loader.setMeshoptDecoder(MeshoptDecoder);
 // fix030 渐进加载（不减面）：核心包 scene-a/b+furniture+carpet 先到先显示进场，
 // scene-c~f 树林组团 + scene-g plant18 后台逐个续载加入；furniture/carpet 已 meshopt+quantize+webp
 const CORE = [ // [文件, 约字节数（进度加权）]
-  ['scene-a.glb', 4836928], ['scene-b.glb', 22406440],
+  ['scene-a.glb', 4836928], ['https://shrine-backup.pages.dev/scene-b.glb', 22406440],
   ['furniture.glb', 4899976], ['carpet.glb', 574500], ['lotus.glb', 72556]];
 const BG = ['scene-c.glb', 'scene-d.glb', 'scene-e.glb', 'scene-f.glb', 'scene-g.glb'];
 function loadGLB(file, onFrac) {
@@ -3275,7 +3275,7 @@ function playChant(name) {
   bgmStop();
   chantName = name;
   document.querySelectorAll('.cbtn[data-a]').forEach(b => b.classList.toggle('on', b.dataset.a === name));
-  audio.src = 'audio/' + name + '.mp3';
+  audio.src = 'https://shrine-backup.pages.dev/audio/' + name + '.mp3';
   audio.play().catch(() => showHint('经文音频将于部署时接入'));
 }
 document.querySelectorAll('.cbtn[data-a]').forEach(b => b.onclick = () => playChant(b.dataset.a));
@@ -3296,7 +3296,7 @@ const bgmList = ['amitabha', 'dabei', 'wangsheng', 'dizang'];
 let bgmIdx = 0, bgmOn = true, bgmStarted = false;
 bgm.volume = 0.15;
 function bgmNext() {
-  bgm.src = 'audio/' + bgmList[bgmIdx % bgmList.length] + '.mp3';
+  bgm.src = 'https://shrine-backup.pages.dev/audio/' + bgmList[bgmIdx % bgmList.length] + '.mp3';
   bgmIdx++;
   if (bgmOn && musicOn) bgm.play().catch(() => { bgmStarted = false; });
 }
